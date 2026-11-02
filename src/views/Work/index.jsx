@@ -35,7 +35,15 @@ const logoWidth = ({ ratio, ink }) =>
 
 const techRows = [
     {
+        image: "/pics/artweek.webp",
+        title: "Miami Art Week Guide",
+        type: "iOS app",
+        caption: "An independent guide to the art fairs and events of Miami Art Week, with a venue map, distances, and event reminders.",
+        links: [{ href: "https://apps.apple.com/us/app/miami-art-week-guide/id6829014102", label: "App Store" }],
+    },
+    {
         image: "/pics/harmonize.webp",
+        imagePosition: "bottom",
         title: "Harmonize Trainer",
         type: "iOS app",
         caption: "A vocal harmony trainer. It plays you a note, you sing the harmony, and a live pitch meter gives you real-time feedback.",
@@ -123,11 +131,11 @@ const copyRows = [
     },
 ];
 
-const Row = ({ image, title, type, caption, links }) => (
+const Row = ({ image, imagePosition, title, type, caption, links }) => (
     <li className="work-row">
         {/\.webm$/.test(image)
             ? <video className="work-thumb" src={image} autoPlay loop muted playsInline />
-            : <img className="work-thumb" src={image} alt="" loading="lazy" width="200" height="150" />}
+            : <img className="work-thumb" src={image} alt="" loading="lazy" width="200" height="150" style={{ objectPosition: imagePosition }} />}
         <div className="work-body">
             <h4 className="work-title">{title}</h4>
             <p className="work-type">{type}</p>

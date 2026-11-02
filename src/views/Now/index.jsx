@@ -12,9 +12,11 @@ const projects = [
         image: "/pics/artweek.webp",
         alt: "Miami Art Week Guide app, Today screen",
         title: "Miami Art Week Guide",
-        subtitle: "iOS App (in testing)",
+        subtitle: "iOS App",
         caption:
-            "Independent guide to the art fairs and events of Miami Art Week, with a venue map, distances, and event reminders. Currently in testing.",
+            "Independent guide to the art fairs and events of Miami Art Week, with a venue map, distances, and event reminders.",
+        link: "https://apps.apple.com/us/app/miami-art-week-guide/id6829014102",
+        cta: "App Store",
     },
     {
         id: "7",
@@ -67,7 +69,7 @@ const Now = () => {
                     <div className="container now">
                         <h1 className="header page-header">NOW</h1>
                         <div className="mini-spacer"/>
-                        <p><i>Updated October 31, 2026</i></p>
+                        <p><i>Updated November 2, 2026</i></p>
                         <div className="mini-spacer"/>
                         <div className="mini-spacer"/>
                     {isMobile ? (

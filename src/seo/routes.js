@@ -123,10 +123,10 @@ export const LASTMOD = {
   '/blog/tdd': '2025-04-16',
   '/blog/looping': '2025-04-09',
   '/blog/bootstrap-flexbox-css-grid': '2025-04-09',
-  '/work': '2026-10-31',
+  '/work': '2026-11-02',
   '/dungeon': '2026-09-25',
   '/slop': '2026-09-18',
-  '/now': '2026-10-31',
+  '/now': '2026-11-02',
   '/psychedelic': '2026-05-23',
   '/privacy': '2026-05-24',
 }

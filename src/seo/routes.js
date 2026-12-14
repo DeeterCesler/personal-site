@@ -92,6 +92,14 @@ export const ROUTE_SEO = {
     title: `Miami Art Week Guide Privacy | ${SITE}`,
     description: 'Privacy policy for the Miami Art Week Guide iOS app.',
   },
+  '/cherry/privacy': {
+    title: `Cherry Privacy | ${SITE}`,
+    description: 'Privacy policy for the Cherry iOS app.',
+  },
+  '/cherry/support': {
+    title: `Cherry Support | ${SITE}`,
+    description: 'Help and contact for the Cherry iOS app.',
+  },
   '/notfound': {
     title: `Not Found | ${SITE}`,
     description: 'The page you are looking for does not exist.',
@@ -105,6 +113,8 @@ export const SITEMAP_EXCLUDE = new Set([
   '/norse/privacy',
   '/harmonize/privacy',
   '/artweek/privacy',
+  '/cherry/privacy',
+  '/cherry/support',
 ])
 
 // Last-modified date per route (YYYY-MM-DD) for the sitemap. Routes missing

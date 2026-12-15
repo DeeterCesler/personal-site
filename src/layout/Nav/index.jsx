@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isChromeless } from '../chromeless';
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/context/ThemeContext';
 import { useContact } from '@/context/ContactContext';
@@ -66,6 +67,8 @@ const Nav = () => {
     const parent = trimmed.slice(0, trimmed.lastIndexOf('/'));
     return parent && parent in ROUTE_SEO ? parent : '/';
   };
+
+  if (isChromeless(pathname)) return null;
 
   return (
     <>

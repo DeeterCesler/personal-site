@@ -3,13 +3,14 @@
 import { usePathname } from 'next/navigation';
 import SocialLinks from '../../components/SocialLinks';
 import { useContact } from '@/context/ContactContext';
+import { isChromeless } from '../chromeless';
 import './style.css';
 
 const Footer = () => {
   const pathname = usePathname();
   const { openContact } = useContact();
 
-  if (pathname === '/') return null;
+  if (pathname === '/' || isChromeless(pathname)) return null;
 
   return (
     <footer className="site-footer">

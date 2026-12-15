@@ -546,6 +546,16 @@ body {
   background: black;
 }
 
+.war-frame {
+  width: 100%;
+  min-height: 100vh;
+  display: block;
+  border: 0;
+  background: #191b14; /* matches the quiz desk so there is no flash while it loads */
+  position: relative;
+  z-index: 1;
+}
+
 .white {
   color: white;
   font-weight: 600;

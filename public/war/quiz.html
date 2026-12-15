@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick your war</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Two typefaces: Courier Prime for all text, Black Ops One only for the title, the war name and the stamp. */
+:root{
+  color-scheme:dark;
+  --desk:#191b14;--desk-lit:#262a1d;--cream:#efe6c9;--cream-muted:#b3ab90;
+  --folder:#c09a55;--folder-dark:#a5813f;
+  --paper:#f1e6c6;--paper-line:#cdbb8b;--ink:#25221a;--muted:#5c5541;--red:#a3221a;
+  --type:"Courier Prime",ui-monospace,Menlo,monospace;--display:"Black Ops One",Impact,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;overflow:hidden;color:var(--ink);font:16px/1.5 var(--type);
+  background:radial-gradient(ellipse 70% 55% at 50% 30%,var(--desk-lit),var(--desk) 75%)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+.desk{max-width:860px;margin:0 auto;padding:clamp(32px,6vw,64px) 20px 72px}
+
+.intro{margin-bottom:0}
+.intro h1{font:400 clamp(36px,6vw,58px)/1.02 var(--display);color:var(--cream);margin:0 0 12px;letter-spacing:.01em}
+.intro p{margin:0;color:var(--cream-muted);font-size:17px;max-width:46ch}
+
+/* The folder: a manila folder with a tab, holding one sheet of paper. */
+.folder{position:relative;margin-top:calc(42px + clamp(28px,4vw,40px));background:var(--folder);border-radius:0 12px 12px 12px;padding:12px;
+  box-shadow:0 30px 60px -20px rgb(0 0 0/.65),0 8px 18px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.18)}
+.tabs{position:absolute;left:0;right:0;bottom:100%;display:flex;align-items:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:36px;min-width:48px;padding:0 16px;border-radius:10px 10px 0 0;background:var(--folder-dark);
+  font-weight:700;font-size:15px;color:#3a2e14;transition:background .15s}
+.tab:hover{background:#b48d48}
+.tab[aria-selected=true]{height:42px;padding:0 22px;background:var(--folder)}
+.tab:focus-visible{outline-offset:-3px}
+.sheet{position:relative}
+.sheet::before{content:"";position:absolute;inset:6px -4px -6px 6px;background:#e3d6b2;border-radius:3px;transform:rotate(.8deg);box-shadow:0 2px 6px rgb(0 0 0/.25)}
+.paper{position:relative;background:var(--paper);border-radius:3px;min-height:420px;
+  padding:clamp(22px,4vw,44px) clamp(20px,4.5vw,52px) clamp(24px,4vw,40px);
+  box-shadow:0 1px 2px rgb(0 0 0/.25);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+
+.q{font:700 clamp(26px,4vw,36px)/1.2 var(--type);margin:0 0 clamp(20px,3vw,28px);min-height:1.2em}
+.q .caret{display:inline-block;width:.55em;height:.95em;margin-left:2px;background:var(--ink);vertical-align:-.1em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Options read like lines on a form: a lettered box, then the answer. */
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:36px;margin:0;padding:0;list-style:none}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:58px;padding:10px 10px 10px 4px;text-align:left;
+  font-size:18px;border-bottom:1.5px dashed var(--paper-line);border-radius:2px;transition:background .15s;
+  opacity:0;animation:rise .28s ease-out forwards}
+.opt:hover{background:rgb(37 34 26/.06)}
+.box{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:2px;
+  font-size:14px;font-weight:700}
+.box svg{position:absolute;inset:-8px;width:46px;height:46px;overflow:visible}
+.box path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.opt.picked .box path{animation:draw .22s ease-out forwards}
+.opt.was .box path{stroke-dashoffset:0}
+.opt:disabled{cursor:default;color:var(--muted)}
+.opt:disabled:hover{background:none}
+.opt.was{color:var(--ink);font-weight:700}
+.stamp.still{animation:none}
+.opt.picked .box span,.opt.was .box span{opacity:.25}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:clamp(24px,4vw,36px)}
+.link{min-height:44px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;font-size:16px}
+.link:hover{color:var(--ink)}
+
+/* Result */
+.stamp{position:absolute;top:clamp(26px,5vw,48px);right:clamp(18px,4vw,44px);z-index:2;pointer-events:none;
+  font:400 clamp(24px,4vw,34px)/1 var(--display);color:var(--red);border:4px solid var(--red);border-radius:6px;padding:8px 14px 6px;
+  transform:rotate(-11deg);opacity:.9;mix-blend-mode:multiply;animation:thud .32s cubic-bezier(.3,1.6,.6,1) .15s both}
+@keyframes thud{from{transform:rotate(-11deg) scale(2.4);opacity:0}}
+.shake{animation:shake .25s ease-out .38s}
+@keyframes shake{30%{transform:translate(2px,3px)}60%{transform:translate(-2px,-1px)}}
+.lead{margin:0 0 10px;font-size:18px;color:var(--muted)}
+.war{font:400 clamp(36px,6.5vw,60px)/1.02 var(--display);margin:0 0 12px;padding-right:clamp(0px,18vw,190px);text-wrap:balance}
+.yrs{font-weight:700;font-size:20px;color:var(--red);margin:0}
+.rec{margin:clamp(28px,4vw,40px) 0 0;border-top:2px solid var(--ink)}
+.rec h3{font:700 18px/1.3 var(--type);margin:18px 0 6px}
+.rec dl{margin:0;max-width:620px}
+.rec .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1.5px dashed var(--paper-line);font-size:16px}
+.rec dt{color:var(--muted);flex:1}
+.rec dd{margin:0;font-weight:700;text-align:right;max-width:55%}
+.close{margin:20px 0 0;font-size:16px;color:var(--muted)}
+.close b{color:var(--ink);font-weight:400}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:clamp(28px,4vw,40px)}
+.btn{min-height:50px;padding:12px 22px;border-radius:4px;border:2px solid var(--ink);font-weight:700;font-size:17px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#000}
+.btn:not(.primary):hover{background:rgb(37 34 26/.08)}
+
+.fade{animation:rise .25s ease-out}
+@media (max-width:600px){
+  .stamp{position:static;display:inline-block;margin:0 0 18px 4px}
+  .war{padding-right:0}
+  .opt{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  .opt{opacity:1}.box path{stroke-dashoffset:0}.q .caret{display:none}}
+</style>
+</head>
+<body>
+<main class="desk">
+  <header class="intro">
+    <h1>Pick your war</h1>
+    <p>Answer a few questions. Get deployed.</p>
+  </header>
+  <div class="folder">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Questions"></div>
+    <div class="sheet"><section class="paper" id="card" aria-live="polite"></section></div>
+  </div>
+</main>
+
+<script>
+{
+// [name, years, era, region, type, length, terrain, naval, us, weight, who]  who: B Britain, F France, R Russia, I Rome/Italy, H Greece, C China, S Spain; die: F freezing, W drowning, B burning, S starving, D disease, G gas, X blown up, A arrow, K blade, P bullet; sz: T massed, Q small unit, O solo  weight = relative popularity; odds = weight / total
+const RAW=`Conquest of Canaan (Joshua)|c. 1400–1200 BC|A|ME|I|L|Mt|0|0|0.4||AK|T
+Trojan War|c. 1200 BC|A|ME|I|L|X|1|0|0.8|H|WBAK|TO
+Messenian Wars|c. 743–650 BC|A|EU|I|X|Mt|0|0|0.2|H|K|T
+Greco-Persian Wars (overall)|499–449 BC|A|EU|I|X|S|1|0|0.4|H|WAK|T
+Ionian Revolt|499–493 BC|A|ME|R|L|S|1|0|0.2|H|WK|T
+Battle of Marathon|490 BC|A|EU|I|S|P|0|0|0.8|H|AK|T
+Thermopylae and Salamis|480 BC|A|EU|I|S|Mt|1|0|1.2|H|WBAK|T
+Warring States period|475–221 BC|A|AS|I|X|P|0|0|0.3|C|K|T
+First Peloponnesian War|460–445 BC|A|EU|I|L|X|1|0|0.2|H|WK|T
+Peloponnesian War|431–404 BC|A|EU|I|X|S|1|0|0.8|H|WSDK|T
+Sicilian Expedition|415–413 BC|A|EU|I|M|S|1|0|0.4|H|WSAK|T
+March of the Ten Thousand (Anabasis)|401–399 BC|A|ME|I|M|D|0|0|0.4|H|K|T
+Corinthian War|395–387 BC|A|EU|I|L|Mt|0|0|0.2|H|K|T
+Boeotian War (Leuctra)|378–362 BC|A|EU|I|L|P|0|0|0.2|H|K|T
+Philip II's conquest of Greece|357–338 BC|A|EU|I|L|Mt|0|0|0.3|H|K|T
+Samnite Wars|343–290 BC|A|EU|I|X|Mt|0|0|0.3|I|K|T
+Conquests of Alexander the Great|336–323 BC|A|ME|I|L|D|0|0|1.5|H|K|T
+Wars of the Diadochi|322–281 BC|A|ME|G|X|X|1|0|0.4|H|WK|T
+Pyrrhic War|280–275 BC|A|EU|I|L|P|0|0|0.4|IH|K|T
+First Punic War|264–241 BC|A|EU|I|X|S|1|0|0.4|I|WK|T
+Second Punic War|218–201 BC|A|EU|I|L|Mt|0|0|1.2|IS|FK|T
+Macedonian Wars|214–148 BC|A|EU|I|X|Mt|0|0|0.3|IH|K|T
+Roman–Seleucid War|192–188 BC|A|ME|I|M|X|1|0|0.1|IH|WK|T
+Third Punic War|149–146 BC|A|ME|I|M|U|1|0|0.4|I|WBSK|T
+Achaean War|146 BC|A|EU|I|S|U|0|0|0.1|IH|K|T
+Cimbrian War|113–101 BC|A|EU|I|L|Fo|0|0|0.2|IF|K|T
+Jugurthine War|112–106 BC|A|ME|I|L|D|0|0|0.2|I|K|T
+Social War (Rome vs. Italian allies)|91–87 BC|A|EU|C|M|Mt|0|0|0.2|I|K|T
+Mithridatic Wars|89–63 BC|A|ME|I|X|X|1|0|0.3|IH|WK|T
+Sulla's civil wars|88–81 BC|A|EU|C|L|X|0|0|0.2|I|K|T
+Third Servile War (Spartacus)|73–71 BC|A|EU|R|M|Mt|0|0|0.8|I|K|TQ
+Gallic Wars|58–50 BC|A|EU|R|L|Fo|0|0|1.0|IF|SK|T
+Caesar's invasions of Britain|55–54 BC|A|EU|I|M|S|1|0|0.2|IB|WK|T
+Crassus' Parthian war (Carrhae)|53 BC|A|ME|I|S|D|0|0|0.3|I|AK|T
+Caesar's Civil War|49–45 BC|A|EU|C|M|X|0|0|0.8|ISH|K|T
+Liberators' civil war (Philippi)|44–42 BC|A|EU|C|M|P|0|0|0.3|IH|K|T
+Final War of the Roman Republic (Actium)|32–30 BC|A|ME|C|M|S|1|0|0.6|IH|WK|T
+Cantabrian Wars|29–19 BC|A|EU|R|L|Mt|0|0|0.1|IS|K|T
+Battle of the Teutoburg Forest|9|A|EU|R|S|Fo|0|0|0.8|I|K|TQ
+Roman conquest of Britain|43–84|A|EU|I|X|X|0|0|0.6|IB|K|T
+Boudica's revolt|60–61|A|EU|R|S|P|0|0|0.5|IB|BK|T
+First Jewish–Roman War|66–73|A|ME|R|L|D|0|0|0.3|I|BSK|T
+Year of the Four Emperors|69|A|EU|C|S|X|0|0|0.2|I|K|T
+Dacian Wars|101–106|A|EU|I|L|Mt|0|0|0.3|I|K|T
+Bar Kokhba revolt|132–136|A|ME|R|M|Mt|0|0|0.2|I|K|T
+Marcomannic Wars|166–180|A|EU|I|L|Fo|0|0|0.3|I|K|T
+Roman–Sasanian Wars|230–628|A|ME|I|X|D|0|0|0.2|I|AK|T
+Crisis of the Third Century|235–284|A|EU|C|X|X|0|0|0.3|IF|K|T
+Gothic War (Adrianople)|376–382|A|EU|I|L|P|0|0|0.3|I|K|T
+Fall of the Western Roman Empire|406–476|A|EU|G|X|X|0|0|0.6|IFSB|BK|T
+Attila's Hunnic invasions|434–453|A|EU|I|X|P|0|0|0.4|IF|AK|T
+Justinian's Vandalic War|533–534|M|ME|I|M|D|1|0|0.1|IH|WK|T
+Justinian's Gothic War|535–554|M|EU|I|X|Mt|0|0|0.2|IH|K|T
+Byzantine–Sasanian War of 602–628|602–628|M|ME|I|X|D|0|0|0.2|IH|K|T
+Viking Age raids and invasions|793–1066|M|EU|R|X|S|1|0|1.0|BFR|WBK|Q
+Norman Conquest|1066|M|EU|I|S|P|1|0|1.0|BF|WAK|T
+First Crusade|1096–1099|M|ME|G|M|D|0|0|1.0|FIH|SDAK|T
+Third Crusade|1189–1192|M|ME|G|M|D|0|0|1.0|BF|DAK|T
+Mongol conquests|1206–1368|M|AS|I|X|P|0|0|1.3|CR|BAK|T
+Wars of Scottish Independence|1296–1357|M|EU|R|X|Mt|0|0|0.7|B|AK|T
+Hundred Years' War|1337–1453|M|EU|I|X|P|0|0|1.2|BF|SAK|T
+Fall of Constantinople|1453|M|EU|I|S|U|1|0|0.6|H|WBSAK|T
+Wars of the Roses|1455–1487|M|EU|C|X|P|0|0|0.8|B|AK|T
+Italian Wars|1494–1559|E|EU|G|X|P|0|0|0.3|FSIB|P|T
+Spanish conquest of the Aztec Empire|1519–1521|E|AM|I|M|X|0|0|0.6|S|SDAP|T
+Eighty Years' War|1568–1648|E|EU|R|X|P|1|0|0.3|SB|WP|T
+Anglo-Spanish War (Armada)|1585–1604|E|EU|I|L|S|1|0|0.7|BS|WP|T
+Thirty Years' War|1618–1648|E|EU|G|X|P|0|0|0.9|FS|SDP|T
+English Civil War|1642–1651|E|EU|C|L|P|0|0|0.9|B|P|T
+Great Northern War|1700–1721|E|EU|G|X|F|0|0|0.4|R|FP|T
+War of the Spanish Succession|1701–1714|E|EU|G|L|P|0|0|0.3|BFS|P|T
+French and Indian War|1754–1763|E|AM|I|L|Fo|0|0|0.9|BF|DAP|TQ
+Seven Years' War|1756–1763|E|GL|G|L|X|1|0|0.9|BFRS|WDP|T
+American Revolutionary War|1775–1783|E|AM|R|L|Fo|1|1|4.0|BFS|FWDP|TQ
+Northwest Indian War|1785–1795|E|AM|R|L|Fo|0|1|0.3||AP|T
+Haitian Revolution|1791–1804|E|AM|R|L|J|0|0|0.4|FBS|DP|T
+French Revolutionary Wars|1792–1802|E|EU|G|L|P|1|0|0.5|FBRSI|WP|T
+Quasi-War with France|1798–1800|E|AM|I|M|S|1|1|0.3|F|WP|O
+First Barbary War (Barbary pirates)|1801–1805|N|ME|I|L|S|1|1|0.5||WP|Q
+Napoleonic Wars|1803–1815|N|EU|G|L|P|1|0|4.0|FBRSI|FWSDP|T
+Spanish American wars of independence|1808–1833|N|AM|R|X|Mt|0|0|0.3|S|DP|T
+Tecumseh's War (Tippecanoe)|1811|N|AM|R|S|Fo|0|1|0.2||AP|Q
+War of 1812|1812–1815|N|AM|I|M|Fo|1|1|1.2|B|WBP|TO
+Creek War|1813–1814|N|AM|R|M|Fo|0|1|0.2||AP|Q
+Second Barbary War (Barbary pirates)|1815|N|ME|I|S|S|1|1|0.2||WP|Q
+First Seminole War|1817–1818|N|AM|R|M|J|0|1|0.1|S|DP|Q
+Greek War of Independence|1821–1829|N|EU|R|L|Mt|1|0|0.3|HBFR|WSP|T
+Black Hawk War|1832|N|AM|R|S|P|0|1|0.2||AP|Q
+Texas Revolution|1835–1836|N|AM|R|S|D|0|0|0.8||P|Q
+Second Seminole War|1835–1842|N|AM|R|L|J|0|1|0.2||DP|Q
+First Opium War|1839–1842|N|AS|I|M|S|1|0|0.4|BC|WP|T
+First Anglo-Afghan War|1839–1842|N|AS|I|M|Mt|0|0|0.4|B|FP|T
+Mexican–American War|1846–1848|N|AM|I|M|D|0|1|0.6||DP|T
+Apache Wars (Geronimo)|1849–1886|N|AM|R|X|D|0|1|0.6||AP|Q
+Taiping Rebellion|1850–1864|N|AS|C|L|P|0|0|0.3|CBF|BSP|T
+Crimean War|1853–1856|N|EU|G|M|X|1|0|0.8|BFRI|FWDP|T
+Third Seminole War|1855–1858|N|AM|R|M|J|0|1|0.1||DP|Q
+Indian Rebellion of 1857|1857–1858|N|AS|R|M|P|0|0|0.3|B|P|T
+Utah War|1857–1858|N|AM|C|M|Mt|0|1|0.1||P|T
+Pig War|1859|N|AM|I|S|S|1|1|0.3|B|WP|O
+Civil War: Fort Sumter and First Bull Run|1861|N|AM|C|S|P|0|1|0.8||P|T
+Civil War: Union blockade and Confederate raiders|1861–1865|N|AM|C|M|S|1|1|1.0||WDP|O
+Civil War: Peninsula Campaign|1862|N|AM|C|S|Fo|1|1|0.8||WDP|T
+Civil War: Antietam (Maryland Campaign)|1862|N|AM|C|S|P|0|1|1.2||P|T
+Civil War: Vicksburg Campaign|1862–1863|N|AM|C|S|P|1|1|1.3||WSDP|T
+Dakota War of 1862|1862|N|AM|R|S|P|0|1|0.3||AP|Q
+Civil War: Gettysburg Campaign|1863|N|AM|C|S|P|0|1|2.5||P|T
+Navajo campaign (Long Walk)|1863–1866|N|AM|R|M|D|0|1|0.1||SP|Q
+Civil War: Overland Campaign|May–June 1864|N|AM|C|S|Fo|0|1|1.2||P|T
+Civil War: Sherman's March to the Sea|Nov–Dec 1864|N|AM|C|S|Fo|0|1|1.2||BP|T
+Austro-Prussian War|1866|N|EU|I|S|P|0|0|0.2|I|P|T
+Red Cloud's War|1866–1868|N|AM|R|M|P|0|1|0.3||FAP|Q
+Franco-Prussian War|1870–1871|N|EU|I|S|P|0|0|0.6|F|P|T
+Korean Expedition of 1871|1871|N|AS|I|S|S|1|1|0.1||WP|T
+Modoc War|1872–1873|N|AM|R|S|Mt|0|1|0.1||P|Q
+Red River War|1874–1875|N|AM|R|M|P|0|1|0.3||P|Q
+Great Sioux War (Little Bighorn)|1876–1877|N|AM|R|M|P|0|1|0.8||AP|Q
+Nez Perce War|1877|N|AM|R|S|Mt|0|1|0.3||P|Q
+Second Anglo-Afghan War|1878–1880|N|AS|I|M|Mt|0|0|0.2|B|P|T
+Anglo-Zulu War|1879|N|AF|R|S|P|0|0|0.6|B|AP|Q
+Wounded Knee and the Ghost Dance War|1890–1891|N|AM|R|S|F|0|1|0.3||FP|Q
+Spanish–American War|1898|N|AM|I|S|J|1|1|0.6|S|WDP|T
+Second Boer War|1899–1902|N|AF|R|M|P|0|0|0.6|B|SDP|TQ
+Philippine–American War|1899–1902|N|AS|R|M|J|0|1|0.3||DP|T
+Boxer Rebellion|1899–1901|N|AS|R|M|U|0|1|0.3|CBFRI|P|T
+Moro Rebellion|1899–1913|N|AS|R|L|J|0|1|0.2||DP|Q
+Russo-Japanese War|1904–1905|N|AS|I|M|S|1|0|0.5|R|WP|T
+Balkan Wars|1912–1913|N|EU|G|M|Mt|0|0|0.3|H|P|T
+Occupation of Nicaragua|1912–1933|W|AM|R|X|J|0|1|0.3||XP|Q
+WWI: Western Front|1914–1918|W|EU|G|M|P|0|1|4.0|BF|SDGXP|T
+WWI: Eastern Front|1914–1917|W|EU|G|M|P|0|0|0.6|R|FGXP|T
+WWI: Air war over the Western Front|1914–1918|W|EU|G|M|X|0|1|0.4|BF|BXP|O
+WWI: East African campaign|1914–1918|W|AF|G|M|J|0|0|0.5|B|DXP|T
+WWI: Jutland and the war at sea|1914–1918|W|EU|G|M|S|1|0|0.6|B|WXP|T
+Occupation of Veracruz|1914|W|AM|I|S|U|1|1|0.1||WXP|T
+WWI: Gallipoli|1915–1916|W|ME|G|S|S|1|0|1.2|BF|WGXP|T
+WWI: Italian Front|1915–1918|W|EU|G|M|Mt|0|0|0.5|IBF|GXP|T
+Occupation of Haiti|1915–1934|W|AM|R|X|J|0|1|0.2||DXP|Q
+WWI: Arab Revolt (Lawrence of Arabia)|1916–1918|W|ME|R|M|D|0|0|1.2|BF|XP|Q
+Occupation of the Dominican Republic|1916–1924|W|AM|R|L|J|0|1|0.1||XP|Q
+Pancho Villa Expedition|1916–1917|W|AM|R|S|D|0|1|0.4||XP|Q
+Russian Civil War|1917–1922|W|EU|C|L|F|0|0|1.2|RBF|FSGXP|TQ
+North Russia Intervention (Polar Bear Expedition)|1918–1919|W|EU|G|M|F|0|1|0.3|RBF|FXP|T
+Siberian Intervention|1918–1920|W|AS|G|M|F|0|1|0.1|RB|FXP|T
+Third Anglo-Afghan War|1919|W|AS|I|S|Mt|0|0|0.2|B|XP|T
+Irish War of Independence|1919–1921|W|EU|R|M|U|0|0|0.8|B|XP|Q
+Polish–Soviet War|1919–1921|W|EU|I|M|P|0|0|0.4|R|FXP|T
+Rif War|1921–1926|W|ME|R|L|Mt|0|0|0.2|SF|GXP|Q
+Chinese Civil War|1927–1949|W|AS|C|X|P|0|0|0.6|C|SXP|T
+Great Emu War|1932|W|OC|I|S|D|0|0|0.4||P|Q
+Second Italo-Ethiopian War|1935–1937|W|AF|I|M|Mt|0|0|0.2|I|GXP|T
+Spanish Civil War|1936–1939|W|EU|C|M|X|0|0|1.0|SIR|BXP|TQ
+WWII: Second Sino-Japanese War|1937–1945|W|AS|I|L|X|0|0|0.6|C|GXP|T
+Winter War|1939–1940|W|EU|I|S|F|0|0|1.0|R|FXP|TQO
+WWII: Battle of the Atlantic|1939–1945|W|GL|G|L|S|1|1|1.2|B|FWXP|TQO
+WWII: Fall of France|May–June 1940|W|EU|G|S|P|0|0|0.8|FB|XP|T
+WWII: Battle of Britain|July–Oct 1940|W|EU|G|S|X|0|0|1.5|B|BXP|TO
+WWII: North Africa|1940–1943|W|ME|G|M|D|0|1|1.5|BIF|XP|T
+WWII: Eastern Front|1941–1945|W|EU|G|M|F|0|0|1.5|RI|FSXP|T
+WWII: Pearl Harbor and Midway|1941–1942|W|AS|G|S|S|1|1|1.8||WBXP|T
+WWII: Stalingrad|1942–1943|W|EU|G|S|U|0|0|1.5|RI|FSXP|TO
+WWII: Guadalcanal|1942–1943|W|AS|G|S|J|1|1|1.0||WSDXP|TQ
+WWII: Burma|1942–1945|W|AS|G|M|J|0|1|0.5|BC|SDXP|TQ
+WWII: Bomber offensive over Germany|1942–1945|W|EU|G|M|X|0|1|1.2|B|BXP|T
+WWII: Italian campaign|1943–1945|W|EU|G|M|Mt|0|1|0.8|IB|XP|T
+WWII: D-Day and Normandy|1944|W|EU|G|S|P|1|1|2.5|BF|WXP|T
+WWII: Operation Market Garden|1944|W|EU|G|S|P|0|1|0.5|B|XP|T
+WWII: Battle of the Bulge|1944–1945|W|EU|G|S|F|0|1|1.3|B|FXP|T
+WWII: Iwo Jima and Okinawa|1945|W|AS|G|S|S|1|1|1.3||WBXP|T
+WWII: Fall of Berlin|1945|W|EU|G|S|U|0|0|0.5|R|BSXP|T
+First Indochina War|1946–1954|C|AS|R|L|J|0|0|0.6|FC|XP|T
+Early Cold War|1947–1962|C|GL|G|L|X|1|1|2.0|RBFC|WXP|TO
+1948 Arab–Israeli War|1948–1949|C|ME|I|M|D|0|0|0.5||XP|T
+Malayan Emergency|1948–1960|C|AS|R|L|J|0|0|0.3|B|XP|Q
+Korean War|1950–1953|C|AS|I|M|Mt|1|1|3.0|CRB|FWSXP|TQO
+Cuban Revolution|1953–1959|C|AM|C|L|Mt|0|0|0.5||XP|T
+Algerian War|1954–1962|C|ME|R|L|Mt|0|0|0.6|F|XP|Q
+Vietnam War|1955–1975|C|AS|C|X|J|1|1|5.0|CR|WBXP|TQ
+Suez Crisis|1956|C|ME|I|S|D|1|0|0.4|BF|WXP|T
+1958 Lebanon crisis|1958|C|ME|I|S|U|1|1|0.1||WXP|Q
+Secret War in Laos|1959–1975|C|AS|C|X|J|0|1|0.3||XP|Q
+Rhodesian Bush War|1964–1979|C|AF|R|L|P|0|0|0.4|B|XP|Q
+Dominican Republic intervention|1965|C|AM|C|S|U|0|1|0.1||XP|Q
+Six-Day War|1967|C|ME|I|S|D|0|0|0.8||BXP|T
+Cambodian Campaign|1970|C|AS|C|S|J|0|1|0.2||XP|Q
+War on Drugs|1971–present|C|AM|R|X|U|1|1|0.4||DP|Q
+Yom Kippur War|1973|C|ME|I|S|D|0|0|0.8|R|BXP|T
+Mayaguez incident|1975|C|AS|I|S|S|1|1|0.1||WXP|QO
+Cola Wars|1975–present|C|AM|I|X|U|0|1|0.3||D|T
+Soviet–Afghan War|1979–1989|C|AS|R|L|Mt|0|0|1.2|R|FXP|Q
+Iran–Iraq War|1980–1988|C|ME|I|L|D|0|0|0.5||GXP|T
+Operation Eagle Claw (Iran hostage rescue)|1980|C|ME|I|S|D|0|1|0.2||XP|Q
+Falklands War|1982|C|AM|I|S|S|1|0|1.2|B|WXP|T
+Multinational Force in Lebanon (Beirut)|1982–1984|C|ME|G|M|U|1|1|0.3|FIB|WXP|T
+Invasion of Grenada|1983|C|AM|I|S|J|1|1|0.4||WXP|Q
+Bombing of Libya (El Dorado Canyon)|1986|C|ME|I|S|D|1|1|0.1|B|WXP|O
+Tanker War escorts (Earnest Will)|1987–1988|C|ME|I|M|S|1|1|0.2||WXP|Q
+Invasion of Panama|1989|C|AM|I|S|U|0|1|0.4||XP|TQ
+Gulf War|1990–1991|C|ME|G|S|D|1|1|2.0|BF|WBXP|T
+Yugoslav Wars|1991–2001|P|EU|C|L|Mt|0|1|1.0|BF|XP|TQ
+Battle of Mogadishu|1993|P|AF|R|S|U|0|1|0.6||BXP|QO
+First Chechen War|1994–1996|P|EU|R|M|U|0|0|0.4|R|XP|Q
+Haiti intervention (Uphold Democracy)|1994|P|AM|R|S|U|0|1|0.1||XP|Q
+Kosovo War|1998–1999|P|EU|G|S|Mt|0|1|0.4|BFI|XP|T
+War in Afghanistan|2001–2021|P|AS|R|X|Mt|0|1|3.0|B|FXP|QO
+Counterterrorism in Africa and Yemen|2002–present|P|AF|R|X|D|0|1|0.2|F|XP|QO
+Iraq War|2003–2011|P|ME|I|L|U|0|1|3.0|B|BXP|TQ
+War on Christmas|2005–present|P|AM|C|X|U|0|1|0.3||F|O
+Russo-Georgian War|2008|P|EU|I|S|Mt|0|0|0.2|R|XP|T
+Syrian Civil War|2011–present|P|ME|C|L|U|0|0|0.6||GXP|TQ
+Libya intervention|2011|P|ME|G|S|D|1|1|0.2|BFI|WXP|T
+Russo-Ukrainian War|2014–present|P|EU|I|L|P|0|0|1.5|R|XP|TO
+War against ISIS|2014–2019|P|ME|G|L|D|0|1|0.8|BF|XP|TQ
+Strikes on Iran (Midnight Hammer)|2025|P|ME|I|S|D|0|1|0.1||XP|O`;
+const K=['n','y','era','reg','type','len','ter','nav','us','w','who','die','sz'];
+const W=RAW.split('\n').map((l,id)=>{const o={id};l.split('|').forEach((v,i)=>o[K[i]]=v);o.w=+o.w;
+  // Bare years under 1000 ("9", "43–84") read as AD.
+  if(!/BC|[a-z]/i.test(o.y)&&parseInt(o.y)<1000)o.y='AD '+o.y;
+  return o});
+const mass=R=>R.reduce((s,w)=>s+w.w,0);
+function pick(R){let r=Math.random()*mass(R);for(const w of R){if((r-=w.w)<=0)return w}return R[R.length-1]}
+
+// option helper: [label, field, values]
+const JOKE=['Cola Wars','War on Christmas','War on Drugs','Great Emu War','Pig War'],JOKE_ODDS=.2;
+const o=(label,k,vals)=>[label,w=>vals.split(',').includes(w[k])];
+const T='D,S,Mt,J,Fo,F,P,U,X';
+// all:true = the question names its options ("Hot or cold?"), so it is only asked while every option still has wars.
+// Options may overlap (animal: a war can involve several). A war matching no option drops out only if that option is picked.
+const Q=[
+// Chaos question: asked once at question 1-3. Real options filter by era. Joke wars are out unless the weird option (last) is picked.
+// Picking it rolls once (JOKE_ODDS): on a hit only the joke wars stay in play, at equal odds, and the remaining questions pick
+// between them (answers given before the snack question don't count against them). On a miss the joke wars stay out.
+{id:'chaos',chaos:true,q:'Pick a snack.',o:[
+  o('Bread and wine','era','A,M'),
+  o('Hardtack','era','E,N'),
+  o('Spam','era','W,C'),
+  o('MRE','era','P'),
+  ['Fruitcake',w=>true]]},
+{id:'weapon',q:'Pick a weapon.',o:[
+  o('Spear','era','A'),o('Longsword','era','M'),o('Pike','era','E'),o('Cavalry saber','era','N'),
+  o('Bolt-action rifle','era','W'),o('AK-47','era','C'),o('Drone','era','P')]},
+{id:'animal',q:'Pick an animal.',o:[
+  // Eagle: US, Rome (aquila), Germany/Prussia/Austria, Mexico, Napoleonic France.
+  ['Eagle',w=>w.us==='1'||w.who.includes('I')||/^WW|Prussian|Mexic|Texas|Napoleon/.test(w.n)],
+  ['Lion',w=>w.who.includes('B')],
+  ['Rooster',w=>w.who.includes('F')],
+  ['Bear',w=>w.who.includes('R')],
+  ['Wolf',w=>w.who.includes('I')],
+  ['Owl',w=>w.who.includes('H')],
+  ['Dragon',w=>w.who.includes('C')],
+  ['Bull',w=>w.who.includes('S')],
+  ['Something else',w=>w.us==='0'&&!w.who]]},
+{id:'food',q:'Pick your last meal.',o:[
+  o('Beer and sausage','reg','EU'),o('Hummus','reg','ME'),o('Rice','reg','AS'),o('Burgers','reg','AM'),
+  o('Biltong','reg','AF'),o('Meat pie','reg','OC'),o('Ration pack','reg','GL')]},
+{id:'enemy',q:'Who is the enemy?',o:[
+  o('The guy across the border','type','I'),o('Your cousin','type','C'),o('Rebels','type','R'),o('Overlords','type','R'),o('Everyone','type','G')]},
+{id:'len',q:'How long?',o:[
+  o('Home by Christmas','len','S'),o('A few years','len','M'),o('Your son finishes it','len','L'),o('Your grandson finishes it','len','X')]},
+{id:'boat',all:true,q:'Boat or boots?',o:[o('Boat','nav','1'),o('Boots','nav','0')]},
+{id:'ground',all:true,q:'Sand, dirt, or concrete?',o:[
+  o('Sand','ter','D,S'),o('Dirt','ter','Mt,J,Fo,F,P'),o('Concrete','ter','U'),o('A bit of everything','ter','X')]},
+{id:'water',all:true,q:'Water in sight?',o:[o('Yes','ter','S'),o('No','ter','D,Mt,J,Fo,F,P,U,X')]},
+{id:'steep',all:true,q:'Uphill or flat?',o:[o('Uphill','ter','Mt'),o('Flat','ter','D,S,J,Fo,F,P,U,X')]},
+{id:'trees',all:true,q:'Trees?',o:[o('Yes','ter','J,Fo'),o('No','ter','D,S,Mt,F,P,U,X')]},
+{id:'size',all:true,q:['Marching band, garage band, or guitar solo?','Football, basketball, or boxing?'],o:[
+  [['Marching band','Football'],w=>w.sz.includes('T')],
+  [['Garage band','Basketball'],w=>w.sz.includes('Q')],
+  [['Guitar solo','Boxing'],w=>w.sz.includes('O')]]},
+{id:'death',late:30,q:'Pick the best way to go.',o:[['Freezing',w=>w.die.includes('F')],['Drowning',w=>w.die.includes('W')],['Burning',w=>w.die.includes('B')],['Starving',w=>w.die.includes('S')],['Disease',w=>w.die.includes('D')],['Gas',w=>w.die.includes('G')],['Blown up',w=>w.die.includes('X')],['Arrow',w=>w.die.includes('A')],['Blade',w=>w.die.includes('K')],['Bullet',w=>w.die.includes('P')]]},
+{id:'temp',all:true,q:'Hot or cold?',o:[o('Hot','ter','D,J'),o('Cold','ter','F'),o('Neither','ter','S,Mt,Fo,P,U,X')]},
+// Last resort: some wars answer every question the same way. Only the years of the wars still left are shown.
+{id:'year',tiebreak:true,q:'Pick a year.',o:[...new Set(W.map(w=>w.y))].map(y=>[y,w=>w.y===y])}
+];
+const RAND=.2; // late:N = only asked once N or fewer wars remain
+ // questions scoring within 70% of the best split are picked at random
+
+const card=document.getElementById('card');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const qById=id=>Q.find(q=>q.id===id);
+let chaosAt=Math.floor(Math.random()*3);// chaos question lands at question 1, 2 or 3
+let forced=null;// question to re-show after Back
+let hist=[];// {id, i, v} i=null for skip, v=wording variant
+const V=(x,v)=>Array.isArray(x)?x[v%x.length]:x;
+
+// Hard filtering: a war that doesn't match an answer is out.
+const MISS=0;
+function scored(hist){
+  const ci=hist.findIndex(h=>h.id==='chaos'),jokeRun=ci>=0&&hist[ci].joke;
+  const fits=(w,hs)=>hs.every(h=>h.i==null||qById(h.id).o[h.i][1](w));
+  return W.map(w=>{const j=JOKE.includes(w.n);
+    if(jokeRun)return {w,s:j&&fits(w,hist.slice(ci+1))?1:0};
+    return {w,s:!j&&fits(w,hist)?w.w:MISS}});
+}
+function inPlay(S){return S.filter(x=>x.s>0)}
+const smass=S=>S.reduce((a,x)=>a+x.s,0);
+function split(S,q){return q.o.map(op=>smass(S.filter(x=>op[1](x.w))))}
+// score = expected share of odds removed, if the taker picks an option in proportion to its odds
+function ent(parts,M){const n=parts.reduce((a,b)=>a+b,0);return n?1-parts.reduce((s,x)=>s+x*x,0)/(n*M):0}
+function nextQ(S){
+  const used=new Set(hist.map(h=>h.id)),P=inPlay(S),M=smass(S);
+  if(!used.has('chaos')&&hist.length>=chaosAt)return qById('chaos');
+  const sc=Q.filter(q=>!q.chaos&&!q.tiebreak&&!used.has(q.id)&&!(q.late&&P.length>q.late)&&!(q.all&&split(S,q).some(x=>x===0))).map(q=>({q,e:ent(split(S,q),M)})).filter(x=>x.e>0);
+  if(!sc.length){
+    const t=Q.find(q=>q.tiebreak&&!used.has(q.id));
+    if(t&&split(S,t).filter(x=>x>0).length>1)return t;
+    // Very rare: still tied after the year question. Allow a named-option question even if one option is gone.
+    return Q.find(q=>q.all&&!used.has(q.id)&&split(S,q).filter(x=>x>0).length>1)||null;
+  }
+  const max=Math.max(...sc.map(x=>x.e)),top=sc.filter(x=>x.e>=max*RAND);
+  return top[Math.floor(Math.random()*top.length)].q;
+}
+// Keep asking until exactly one war is left.
+function done(S){return inPlay(S).length<=1}
+const tabs=document.getElementById('tabs');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CHECK='<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M11 24 L19 33 L37 10"/></svg>';
+// View state: 'live' is the current question or the result. A number is an earlier
+// question being looked at (read only). live remembers what the live view shows so
+// coming back to it does not pick a new question or a new war.
+let view='live',live=null,assigned=null,typing=null,keyHandler=null;
+
+// One tab per answered question, then the live tab. Earlier tabs open that question read only.
+function drawTabs(liveLabel){
+  tabs.innerHTML=hist.map((h,k)=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${view===k}" aria-label="Question ${k+1}">${k+1}</button>`).join('')
+    +`<button class="tab" role="tab" data-k="live" aria-selected="${view==='live'}">${liveLabel}</button>`;
+  tabs.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    const k=t.dataset.k;
+    if(k==='live'){if(view!=='live'){view='live';restoreLive()}}
+    else if(view!==+k){view=+k;review(+k)}
+  });
+  if(view==='live')tabs.scrollLeft=tabs.scrollWidth;
+}
+function optionsFor(q,S){
+  const parts=split(S,q);
+  return q.o.map((op,i)=>({op,i})).filter(({i})=>parts[i]>0||(q.chaos&&i===q.o.length-1));
+}
+function optsHtml(shown,v,{picked=null,disabled=false,animate=true}={}){
+  return `<div class="opts" role="group" aria-labelledby="qtext">${shown.map(({op,i},k)=>`<button class="opt${i===picked?' was':''}"${disabled?' disabled':''} data-i="${i}"${animate?` style="animation-delay:${80+k*35}ms"`:' style="animation:none;opacity:1"'}><span class="box"><span>${LETTERS[k]}</span>${CHECK}</span>${esc(V(op[0],v))}</button>`).join('')}</div>`;
+}
+
+// Types the question out like a typewriter; skipped with reduced motion.
+function typeOut(el,text){
+  clearInterval(typing);
+  if(reduced){el.textContent=text;return}
+  let i=0;el.innerHTML='<span></span><i class="caret"></i>';const s=el.firstChild;
+  typing=setInterval(()=>{s.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typing);setTimeout(()=>el.lastChild?.remove?.(),600)}},24);
+}
+function answer(q,v,i,btn){
+  if(card.dataset.busy)return;card.dataset.busy='1';
+  btn.classList.add('picked');
+  setTimeout(()=>{hist.push({id:q.id,v,i,joke:q.chaos&&i===q.o.length-1&&Math.random()<JOKE_ODDS});live=null;assigned=null;step()},reduced?0:300);
+}
+function restoreLive(){
+  if(live&&live.result)return result(false);
+  forced=live;step(false);
+}
+function step(animate=true){
+  view='live';
+  const S=scored(hist),f=forced;forced=null;
+  const q=f?qById(f.id):!done(S)&&nextQ(S);
+  if(!q)return result(animate);
+  const n=hist.length,v=f?f.v:Math.floor(Math.random()*2);
+  live={id:q.id,v};
+  drawTabs(`Question ${n+1}`);
+  delete card.dataset.busy;
+  card.className='paper'+(animate?' fade':'');
+  card.innerHTML=`<h2 class="q" id="qtext"></h2>${optsHtml(optionsFor(q,S),v,{animate})}
+  <div class="foot">${n?'<button class="link" id="back">Back</button><button class="link" id="restart">Start over</button>':''}</div>`;
+  const qt=card.querySelector('.q');
+  if(animate)typeOut(qt,V(q.q,v));else{clearInterval(typing);qt.textContent=V(q.q,v)}
+  const btns=[...card.querySelectorAll('.opt')];
+  btns.forEach(b=>b.onclick=()=>answer(q,v,+b.dataset.i,b));
+  setKeys(e=>{
+    const k=LETTERS.indexOf(e.key.toUpperCase());
+    if(e.key.length===1&&k>=0&&btns[k])answer(q,v,+btns[k].dataset.i,btns[k]);
+    else if(e.key==='Backspace'&&n)goBack();
+  });
+  bindNav();
+}
+// An earlier question, shown as it was when answered, with the answer checked and nothing clickable.
+function review(k){
+  clearInterval(typing);
+  const h=hist[k],q=qById(h.id);
+  drawTabs(live&&live.result?'Orders':`Question ${hist.length+1}`);
+  card.className='paper';
+  card.innerHTML=`<h2 class="q" id="qtext">${esc(V(q.q,h.v))}</h2>${optsHtml(optionsFor(q,scored(hist.slice(0,k))),h.v,{picked:h.i,disabled:true,animate:false})}`;
+  setKeys(()=>{});
+}
+function setKeys(fn){
+  if(keyHandler)document.removeEventListener('keydown',keyHandler);
+  keyHandler=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;fn(e)};
+  document.addEventListener('keydown',keyHandler);
+}
+function result(animate=true){
+  clearInterval(typing);view='live';live={result:true};
+  const S=scored(hist);
+  if(assigned==null)assigned=pick(S.map(x=>({...x.w,w:x.s}))).id;
+  const me=W[assigned];
+  const rows=hist.filter(h=>h.i!=null).map(h=>{const q=qById(h.id);return [V(q.q,h.v),V(q.o[h.i][0],h.v)]});
+  const close=inPlay(S).filter(x=>x.w.id!==me.id).sort((a,b)=>b.s-a.s).slice(0,3);
+  drawTabs('Orders');
+  card.className='paper'+(animate?' fade shake':'');
+  card.innerHTML=`<div class="stamp${animate?'':' still'}" aria-hidden="true">Assigned</div>
+  <p class="lead">You have been assigned to</p>
+  <h2 class="war">${esc(me.n)}</h2>
+  <p class="yrs">${esc(me.y)}</p>
+  ${rows.length?`<section class="rec"><h3>How you got here</h3><dl>${rows.map(([q,a])=>`<div class="row"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl></section>`:''}
+  ${close.length?`<p class="close">Close calls: ${close.map(x=>`<b>${esc(x.w.n)}</b>`).join(', ')}</p>`:''}
+  <div class="actions"><button class="btn primary" id="restart">Take it again</button><button class="btn" id="share">Share my war</button><button class="link" id="back">Back</button></div>`;
+  const sh=document.getElementById('share');
+  sh.onclick=()=>shareWar(me,sh);
+  setKeys(e=>{if(e.key==='Backspace')goBack()});
+  bindNav();
+}
+// Must match slugify() in src/seo/wars.js: each war has a page at /war/<slug> whose link preview shows it.
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function shareWar(me,btn){
+  const origin=(()=>{try{return window.top.location.origin}catch{return location.origin}})();
+  const url=`${origin}/war/${slug(me.n)}`;
+  const text=`I've been deployed to ${me.n}. Where are they sending you?`;
+  try{
+    if(navigator.share){await navigator.share({text,url});return}
+    await navigator.clipboard.writeText(`${text}\n${url}`);btn.textContent='Link copied';
+  }catch(e){if(e.name==='AbortError')return;btn.textContent='Could not copy'}
+  setTimeout(()=>btn.textContent='Share my war',2400);
+}
+function goBack(){const h=hist.pop();if(!h)return;assigned=null;forced={id:h.id,v:h.v};step()}
+function bindNav(){
+  const b=document.getElementById('back'),r=document.getElementById('restart');
+  if(b)b.onclick=goBack;
+  if(r)r.onclick=()=>{hist=[];forced=null;assigned=null;live=null;chaosAt=Math.floor(Math.random()*3);step();scrollTo(0,0)};
+}
+step();
+}
+</script>
+</body>
+</html>

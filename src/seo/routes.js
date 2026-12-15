@@ -64,6 +64,10 @@ export const ROUTE_SEO = {
     title: `Dungeon | ${SITE}`,
     description: 'A small browser dungeon game, built in vanilla JS.',
   },
+  '/war': {
+    title: `Pick your war | ${SITE}`,
+    description: 'Answer a few odd questions and get assigned a war from history.',
+  },
   '/slop': {
     title: `Slop Bin | ${SITE}`,
     description: 'A bin of half-baked experiments, prototypes, and one-off ideas.',
@@ -135,6 +139,7 @@ export const LASTMOD = {
   '/blog/bootstrap-flexbox-css-grid': '2025-04-09',
   '/work': '2026-11-02',
   '/dungeon': '2026-09-25',
+  '/war': '2026-12-15',
   '/slop': '2026-09-18',
   '/now': '2026-11-02',
   '/psychedelic': '2026-05-23',

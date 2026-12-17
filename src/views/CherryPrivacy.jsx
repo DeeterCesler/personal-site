@@ -7,7 +7,7 @@ const CherryPrivacy = () => {
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '100px 20px 40px', fontFamily: 'Arial, sans-serif', lineHeight: '1.6' }}>
     <div style={{ backgroundColor: '#fff', color: '#333', padding: '32px 40px', borderRadius: '12px', boxShadow: '0 2px 16px rgba(0, 0, 0, 0.12)' }}>
       <h1>Privacy Policy for Cherry</h1>
-      <p><em>Last updated: 14 December 2026</em></p>
+      <p><em>Last updated: 17 December 2026</em></p>
 
       <p>Cherry scans instant film photos, crops them, and saves them in the app and in your iPhone Photos. This policy explains, in plain language, what the app does and does not do with your information.</p>
 
@@ -18,6 +18,7 @@ const CherryPrivacy = () => {
         <li>Your scans are processed on your device and stored only on your device: in the app and in your iPhone Photos.</li>
         <li>Your photos never leave your device. Nothing you scan is uploaded.</li>
         <li>The app sends anonymous usage counts, like "a photo was saved", so I can see which features people use. These are not linked to you.</li>
+        <li>If the app crashes, it sends an anonymous crash report so I can fix the bug. It says which version crashed and where in the app's code, and nothing about you or your photos.</li>
         <li>The app has no ads and does not track you across other apps or websites.</li>
       </ul>
 
@@ -59,7 +60,7 @@ const CherryPrivacy = () => {
 
       <h2>Children's privacy</h2>
 
-      <p>Cherry does not collect personal information from anyone, including children. The anonymous usage events described above do not identify anyone.</p>
+      <p>Cherry does not collect personal information from anyone, including children. The anonymous usage events and crash reports described above do not identify anyone.</p>
 
       <h2>Changes to this policy</h2>
 

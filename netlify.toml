@@ -48,3 +48,34 @@
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Tessera, the game. Its first page and its counter are a function; everything else is in public/tessera.
+[[redirects]]
+  from = "/tessera"
+  to = "/.netlify/functions/tessera"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/tessera/index.html"
+  to = "/tessera/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/tessera/e"
+  to = "/.netlify/functions/tessera"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/tessera/stop"
+  to = "/.netlify/functions/tessera"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/tessera/stats"
+  to = "/.netlify/functions/tessera"
+  status = 200
+  force = true

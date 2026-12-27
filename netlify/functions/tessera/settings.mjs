@@ -1,0 +1,2 @@
+// Copied here by game/deploy.mjs in the combat-latin project. Change it there.
+export default {"names":["What Is Left","Riders in the Dark","The Last Well","The Bridge","The Wall of Shields","The Grain Wagons","The Lost Standard","The Flight from Marta","The Sandstorm","Friends of Rome","The Rebel Legion","The Elephants","Three Gates","The Fields of Cato"],"keyHash":"be7ad7044ffe6001b4e45b1a1fa0f045bfe3167c6da5f1650a9ebdda434abc5f"};

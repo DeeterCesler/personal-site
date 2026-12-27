@@ -1,0 +1,4 @@
+@font-face { font-family: Figtree; src: url('./figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; }
+html { background: #0f1a42; } body { margin: 0 auto; max-width: 700px; padding: 40px 24px 80px; font: 400 18px/1.6 Figtree, system-ui, sans-serif; color: #fdf9ee; }
+h1 { font-size: 40px; line-height: 1.15; margin: 24px 0 8px; color: #f0b428; } h2 { font-size: 24px; margin: 36px 0 6px; } p, li { margin: 8px 0; } a { color: #ffd873; }
+.home { display: inline-block; padding: 10px 0; font-weight: 700; } button { min-height: 48px; padding: 8px 22px; border: 0; border-radius: 4px; background: #f0b428; color: #1c1202; font: inherit; font-weight: 700; cursor: pointer; } :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

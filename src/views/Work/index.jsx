@@ -35,6 +35,13 @@ const logoWidth = ({ ratio, ink }) =>
 
 const techRows = [
     {
+        image: "/pics/tessera.webm",
+        title: "Tessera",
+        type: "Browser game",
+        caption: "A Roman battle game made of mosaic stones. Lock shields, stop cavalry, and lead a broken army back to glory. It is free and plays in your browser.",
+        links: [{ href: "/tessera/", label: "Play the game" }],
+    },
+    {
         image: "/pics/artweek.webp",
         title: "Miami Art Week Guide",
         type: "iOS app",

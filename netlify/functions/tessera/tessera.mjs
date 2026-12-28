@@ -47,7 +47,7 @@ const front = new Map();
 function frontPage(attrs) {
   if (!front.has(attrs)) {
     const body = Buffer.from(html.replace('<html lang="en">', `<html lang="en"${attrs}>`));
-    front.set(attrs, { gz: zlib.gzipSync(body, { level: 9 }).toString('base64'), tag: `"${sha(body).digest('hex').slice(0, 16)}"` });
+    front.set(attrs, { plain: body.toString(), gz: zlib.gzipSync(body, { level: 9 }).toString('base64'), tag: `"${sha(body).digest('hex').slice(0, 16)}"` });
   }
   return front.get(attrs);
 }
@@ -130,7 +130,8 @@ export async function handler(event) {
     }
     if (!id) set = cookie('t_id', me);
   }
-  const f = frontPage(attrs), more = { ...SAFE, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': CSP, ETag: f.tag, Vary: 'Cookie', ...(set && { 'Set-Cookie': set }) };
-  if (h['if-none-match'] === f.tag) return { statusCode: 304, headers: more, body: '' };
-  return { statusCode: 200, headers: { ...more, 'Content-Encoding': 'gzip' }, body: event.httpMethod === 'HEAD' ? '' : f.gz, isBase64Encoded: event.httpMethod !== 'HEAD' };
+  const f = frontPage(attrs), more = { ...SAFE, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': CSP, ETag: f.tag, Vary: 'Cookie, Accept-Encoding', ...(set && { 'Set-Cookie': set }) };
+  if ([f.tag, f.tag.replace(/"$/, '-gz"')].includes(h['if-none-match'])) return { statusCode: 304, headers: more, body: '' };
+  const gzip = /\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))/.test(h['accept-encoding'] || ''), head = event.httpMethod === 'HEAD'; // some link previews cannot unpack gzip
+  return { statusCode: 200, headers: { ...more, ...(gzip && { 'Content-Encoding': 'gzip', ETag: f.tag.replace(/"$/, '-gz"') }) }, body: head ? '' : gzip ? f.gz : f.plain, isBase64Encoded: gzip && !head };
 }

@@ -84,6 +84,7 @@ const projects = [
 
 {
     id: 'fitted',
+    hidden: true, // usefitted.com is down until about Jan 20, 2027. Delete this line once it loads again.
     title: 'Fitted',
     caption: 'Career history as a living database. Build a master resume once, then tailor a draft for any job in seconds.',
     link: 'https://usefitted.com',
@@ -114,7 +115,7 @@ const projects = [
     image: '/pics/marco-icon.webp',
     alt: 'Marco Polo Tag app icon',
   },
-];
+].filter((project) => !project.hidden);
 
 const cardVariants = {
   hidden: { opacity: 0, y: -52 },
